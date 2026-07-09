@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+generator client {
+  provider = "prisma-client-js"
+ 
+}
+
+datasource db {
+  provider = "postgresql"
+ url = env("DATABASE_URL")
+
+}
+
+model Admin {
+  id       Int      @id @default(autoincrement())
+  name     String
+  email    String   @unique
+  password String
+  role     String   @default("admin")
+
+  doctors  Doctor[]   // relation
+}
+
+model Doctor {
+  id             Int      @id @default(autoincrement())
+  name           String
+  email          String   @unique
+  password       String
+  role           String   @default("doctor")
+  specialization String
+  clinic         String
+
+  adminId Int
+  admin   Admin   @relation(fields: [adminId], references: [id])
+
+  patients Patient[]
+}
+
+model Patient {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     String @default("patient")
+
+  doctorId Int
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+}
